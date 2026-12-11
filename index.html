@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meri Gaadi</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#161a20;--soft:#667085;--line:#e4e7ec;--accent:#8a1c24;
+  --float:0 2px 6px rgba(22,26,32,.06),0 18px 44px rgba(22,26,32,.13)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;min-height:100vh}
+h1,h2,.num{font-family:'Barlow Condensed',Barlow,sans-serif}
+input{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#fff}
+button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid rgba(138,28,36,.35);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--soft)}
+label input{margin-top:4px}
+.err{color:var(--accent);font-size:14px;min-height:20px}
+.island{background:#fff;border:1px solid #f0f1f3;border-radius:24px;box-shadow:var(--float)}
+
+#loginView{min-height:100vh;display:grid;place-items:center;padding:20px}
+#loginForm{width:min(360px,100%);padding:30px;display:grid;gap:14px;animation:float 5s ease-in-out infinite}
+#loginForm:focus-within{animation-play-state:paused}
+#loginForm h1{font-size:32px;text-align:center}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){#loginForm{animation:none}}
+
+header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;padding:18px 20px}
+header h1{grid-column:2;text-align:center;font-size:30px;line-height:1.1}
+header p{text-align:center;color:var(--soft);font-size:14px}
+#openSettings{grid-column:3;grid-row:1;width:44px;height:44px;padding:0;font-size:22px;border-radius:50%}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,480px));gap:24px;padding:10px 20px 40px;justify-content:start}
+main .island{padding:20px;min-height:440px;container-type:inline-size}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+h2{font-size:24px}
+.last{text-align:right}
+.last .num{font-size:52px;line-height:.95;color:var(--accent)}
+.last small{display:block;color:var(--soft);font-size:13px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.boxes form{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.boxes form button{margin-top:auto}
+.boxes h3{font-size:15px}
+.price{margin-top:14px;display:flex;align-items:center;gap:8px;font-size:14px}
+.price input{width:105px;padding:7px 9px}
+.note{font-size:13px;color:var(--soft);margin-top:4px}
+ul{list-style:none;margin-top:14px;font-size:14px}
+li{padding:7px 0;border-top:1px solid var(--line)}
+#undo{margin-top:8px;font-size:13px;padding:7px 10px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tripbox{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.tlist{max-height:300px;overflow:auto}
+.tlist li{display:flex;align-items:center;gap:8px}
+.tl-main{flex:1;min-width:0}
+.tl-main strong{display:flex;justify-content:space-between;gap:8px}
+.tl-main span{display:block;color:var(--soft);font-size:13px}
+.tl-del{padding:4px 9px;font-size:16px;line-height:1}
+dialog{border:0;border-radius:20px;box-shadow:var(--float);padding:22px;width:min(400px,calc(100% - 32px));margin:auto}
+dialog::backdrop{background:rgba(22,26,32,.3)}
+#settingsForm{display:grid;gap:10px;margin-top:10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+@media(max-width:700px){main{grid-template-columns:minmax(0,480px);justify-content:center;gap:18px;padding-inline:12px}main .island{padding:14px}}
+@container (max-width:260px){
+  .boxes{grid-template-columns:1fr}
+  .top{flex-direction:column;gap:4px}
+  .last{text-align:left}
+  .price{flex-wrap:wrap}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section id="loginView">
+  <form id="loginForm" class="island">
+    <h1>Meri Gaadi</h1>
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="loginBtn">Login karo</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<div id="appView" hidden>
+  <header>
+    <div style="grid-column:2;grid-row:1">
+      <h1 id="vName">Meri Gaadi</h1>
+      <p id="vInfo"></p>
+      <p class="err" id="testNote" hidden>Test mode: refresh karte hi data ud jayega</p>
+    </div>
+    <button id="openSettings" class="plain" aria-label="Settings">⚙</button>
+  </header>
+
+  <main>
+    <section class="island">
+      <div class="top">
+        <h2>Mileage</h2>
+        <div class="last">
+          <div class="num" id="lastKmpl">--</div>
+          <small id="lastNote">km/l (last mileage)</small>
+        </div>
+      </div>
+
+      <div class="boxes">
+        <form id="fillForm">
+          <h3>Petrol dalwaya</h3>
+          <label>Kitne ₹ ka<input id="fillRs" type="number" inputmode="decimal" min="1" step="any" required></label>
+          <label>Odometer (km)<input id="fillOdo" type="number" inputmode="decimal" min="0" step="any" required></label>
+          <p class="note" id="fillLitres"></p>
+          <button>Save fill</button>
+        </form>
+        <form id="resForm">
+          <h3>Reserve laga</h3>
+          <label>Odometer (km)<input id="resOdo" type="number" inputmode="decimal" min="0" step="any" required></label>
+          <label>Abhi kitne ₹ ka dala<input id="resRs" type="number" inputmode="decimal" min="0" step="any" placeholder="optional"></label>
+          <p class="note" id="resLitres"></p>
+          <button>Save reserve</button>
+        </form>
+      </div>
+
+      <div class="price"><span>Petrol ₹/litre</span><input id="price" type="number" inputmode="decimal" min="1" step="0.01"></div>
+      <p class="note" id="priceNote">Price check ho raha hai...</p>
+      <p class="err" id="appErr" role="alert"></p>
+      <ul id="history"></ul>
+      <button id="undo" class="plain" hidden>Last entry hatao</button>
+    </section>
+
+    <section class="island" aria-label="Trips">
+      <div class="top">
+        <h2>Trips</h2>
+        <div class="last">
+          <div class="num" id="tripTotal">0</div>
+          <small><span id="tripCount">0</span> trip, km total</small>
+        </div>
+      </div>
+
+      <form id="tripStartForm" class="tripbox">
+        <h3>Nayi trip</h3>
+        <label>Trip ka naam<input id="tName" maxlength="40" placeholder="optional, jaise Udaipur"></label>
+        <div class="two">
+          <label>Start odometer<input id="tStart" type="number" inputmode="decimal" min="0" step="any" required></label>
+          <label>End odometer<input id="tEnd" type="number" inputmode="decimal" min="0" step="any" placeholder="optional"></label>
+        </div>
+        <button>Trip save karo</button>
+      </form>
+
+      <form id="tripEndForm" class="tripbox" hidden>
+        <h3 id="ongoingTitle"></h3>
+        <label>End odometer<input id="tEndOpen" type="number" inputmode="decimal" min="0" step="any" required></label>
+        <button>Trip khatam</button>
+      </form>
+
+      <p class="err" id="tripErr" role="alert"></p>
+      <ul id="tripList" class="tlist"></ul>
+    </section>
+  </main>
+</div>
+
+<dialog id="settings">
+  <h2>Gaadi ki settings</h2>
+  <form id="settingsForm">
+    <label>Gaadi ka naam<input id="sName" placeholder="Classic 350" required></label>
+    <div class="row">
+      <label>Engine (cc)<input id="sCc" type="number" min="1" step="any"></label>
+      <label>Model year<input id="sYear" type="number" min="1900"></label>
+    </div>
+    <label>Number plate<input id="sPlate"></label>
+    <div class="row">
+      <label>Fuel tank (litre)<input id="sTank" type="number" min="0" step="any"></label>
+      <label>Reserve (litre)<input id="sReserve" type="number" min="0" step="any"></label>
+    </div>
+    <div class="row">
+      <label>City<input id="sCity"></label>
+      <label>State<input id="sState"></label>
+    </div>
+    <div class="row">
+      <button>Save settings</button>
+      <button type="button" class="plain" id="closeSettings">Band karo</button>
+    </div>
+    <button type="button" class="plain" id="logout">Logout</button>
+  </form>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBT8wtK-cj0JI_2A7yLmkstwJ36cUjvYZA",
+  authDomain: "vehicleboard-khush.firebaseapp.com",
+  projectId: "vehicleboard-khush",
+  storageBucket: "vehicleboard-khush.firebasestorage.app",
+  messagingSenderId: "986687808339",
+  appId: "1:986687808339:web:1a15d2ad84b099a24537a6"
+};
+
+// TEMP test login: deploy se pehle TEST_LOGIN = false kar do
+const TEST_LOGIN = false;
+const TEST_EMAIL = "admin@gmail.com";
+const TEST_PASS = "12345678";
+let testMode = false;
+
+const PRICE_URL = "https://raw.githubusercontent.com/SHN2004/OpenFuel/main/prices.json";
+const $ = id => document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const blank = () => ({ vehicle: { city: "Bilaspur", state: "Chhattisgarh" }, entries: [], trips: [] });
+let data = blank(), ref = null, stop = null, loaded = false, priceCity = "";
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  if (TEST_LOGIN && $("email").value.trim() === TEST_EMAIL && $("password").value === TEST_PASS) {
+    testMode = true;
+    showUser({ test: true });
+    return;
+  }
+  $("loginBtn").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+  } catch (err) {
+    $("loginErr").textContent = err.code === "auth/network-request-failed"
+      ? "Internet check karo." : "Login nahi hua (" + err.code + ")";
+  }
+  $("loginBtn").disabled = false;
+};
+
+onAuthStateChanged(auth, user => { if (!testMode) showUser(user); });
+
+function showUser(user) {
+  if (stop) { stop(); stop = null; }
+  loaded = false; data = blank(); priceCity = "";
+  $("loginView").hidden = !!user;
+  $("appView").hidden = !user;
+  $("testNote").hidden = !testMode;
+  $("appErr").textContent = "";
+  $("settings").close();
+  if (!user) { ref = null; $("loginForm").reset(); return; }
+  render();
+  if (testMode) {
+    ref = null;
+    loaded = true;
+    priceCity = data.vehicle.city + "|" + data.vehicle.state;
+    loadPrice();
+    return;
+  }
+  ref = doc(db, "users", user.uid);
+  stop = onSnapshot(ref, snap => {
+    const d = snap.data() || {};
+    data = { vehicle: { ...blank().vehicle, ...d.vehicle }, entries: d.entries || [], trips: d.trips || [] };
+    loaded = true;
+    render();
+    const key = data.vehicle.city + "|" + data.vehicle.state;
+    if (key !== priceCity) { priceCity = key; loadPrice(); }
+  }, err => $("appErr").textContent = "Data load nahi hua: " + err.code);
+}
+
+async function loadPrice() {
+  const { city, state } = data.vehicle;
+  const key = priceCity;
+  const norm = s => (s || "").trim().toLowerCase();
+  $("price").value = "";
+  $("priceNote").textContent = "Price check ho raha hai...";
+  try {
+    const res = await fetch(PRICE_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error();
+    const json = await res.json();
+    const hit = json.petrol.find(p => norm(p.city) === norm(city) && (!p.state || norm(p.state) === norm(state)));
+    if (key !== priceCity) return;
+    if (!hit) throw new Error();
+    $("price").value = hit.price;
+    const date = (json.last_updated_ist || "").slice(0, 10);
+    $("priceNote").textContent = `${hit.city} ka online price (${date}). Pump se alag ho to badal do.`;
+  } catch {
+    if (key !== priceCity) return;
+    $("priceNote").textContent = "Online price nahi mila. Pump wala price khud likho.";
+  }
+  preview();
+}
+
+const litresFor = rs => {
+  const p = parseFloat($("price").value);
+  return p > 0 && rs > 0 ? rs / p : 0;
+};
+function preview() {
+  for (const [rs, out] of [["fillRs", "fillLitres"], ["resRs", "resLitres"]]) {
+    const l = litresFor(parseFloat($(rs).value));
+    $(out).textContent = l ? `≈ ${l.toFixed(2)} litre` : "";
+  }
+}
+["fillRs", "resRs", "price"].forEach(id => $(id).addEventListener("input", preview));
+
+// Reserve se reserve tak: distance / beech me dala gaya petrol
+function mileages(entries) {
+  let start = null, litres = 0, exact = false;
+  const out = [];
+  for (const e of entries) {
+    if (e.type === "fill") {
+      if (start === null) start = e.odo;
+    } else if (start !== null && litres > 0) {
+      if (e.odo > start) out.push({ kmpl: (e.odo - start) / litres, exact });
+      start = e.odo; litres = 0; exact = true;
+    } else if (!exact) {
+      start = e.odo; exact = true;
+    }
+    litres += e.litres || 0;
+  }
+  return out;
+}
+
+function save(next) {
+  data = next;
+  render();
+  if (testMode) return;
+  setDoc(ref, data).catch(err => $("appErr").textContent = "Save nahi hua: " + err.code);
+}
+
+function addEntry(type, odo, rs, form) {
+  $("appErr").textContent = "";
+  if (!loaded) return $("appErr").textContent = "Data abhi load ho raha hai, ek second ruko.";
+  const last = data.entries.at(-1);
+  if (last && odo < last.odo) return $("appErr").textContent = `Odometer pichhli reading (${last.odo}) se kam nahi ho sakta.`;
+  const price = parseFloat($("price").value) || 0;
+  if (rs > 0 && !price) return $("appErr").textContent = "Pehle petrol ka price likho.";
+  const litres = litresFor(rs);
+  const tank = data.vehicle.tank;
+  if (tank && litres > tank && !confirm(`${litres.toFixed(1)} litre tank (${tank} L) se zyada hai. Phir bhi save karein?`)) return;
+  save({ ...data, entries: [...data.entries, { type, odo, rs: rs || 0, price, litres, at: Date.now() }] });
+  form.reset();
+  preview();
+}
+
+$("fillForm").onsubmit = e => {
+  e.preventDefault();
+  addEntry("fill", parseFloat($("fillOdo").value), parseFloat($("fillRs").value), e.target);
+};
+$("resForm").onsubmit = e => {
+  e.preventDefault();
+  addEntry("reserve", parseFloat($("resOdo").value), parseFloat($("resRs").value) || 0, e.target);
+};
+$("undo").onclick = () => {
+  if (confirm("Last entry hata dein?")) save({ ...data, entries: data.entries.slice(0, -1) });
+};
+
+const fmt = n => Math.round(n * 10) / 10;
+const tripErr = msg => { $("tripErr").textContent = msg; };
+
+$("tripStartForm").onsubmit = e => {
+  e.preventDefault();
+  tripErr("");
+  if (!loaded) return tripErr("Data abhi load ho raha hai, ek second ruko.");
+  const start = parseFloat($("tStart").value);
+  const endRaw = $("tEnd").value;
+  const end = endRaw === "" ? null : parseFloat(endRaw);
+  const prevEnd = data.trips.at(-1)?.end;
+  if (prevEnd != null && start < prevEnd) return tripErr(`Start odometer pichhli trip ke end (${prevEnd}) se kam nahi ho sakta.`);
+  if (end !== null && end <= start) return tripErr("End odometer start se zyada hona chahiye.");
+  const now = Date.now();
+  const trip = { name: $("tName").value.trim(), start, end, startAt: now, endAt: end === null ? null : now };
+  save({ ...data, trips: [...data.trips, trip] });
+  e.target.reset();
+};
+
+$("tripEndForm").onsubmit = e => {
+  e.preventDefault();
+  tripErr("");
+  const open = data.trips.find(t => t.end == null);
+  const end = parseFloat($("tEndOpen").value);
+  if (!open) return;
+  if (end <= open.start) return tripErr(`End odometer start (${open.start}) se zyada hona chahiye.`);
+  save({ ...data, trips: data.trips.map(t => t === open ? { ...t, end, endAt: Date.now() } : t) });
+  e.target.reset();
+};
+
+function renderTrips() {
+  const trips = data.trips;
+  const open = trips.find(t => t.end == null);
+  $("tripStartForm").hidden = !!open;
+  $("tripEndForm").hidden = !open;
+  if (open) $("ongoingTitle").textContent = `Trip chalu hai${open.name ? ": " + open.name : ""} (start ${open.start} km)`;
+
+  const done = trips.filter(t => t.end != null);
+  $("tripTotal").textContent = fmt(done.reduce((sum, t) => sum + t.end - t.start, 0));
+  $("tripCount").textContent = done.length;
+
+  const day = ts => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  $("tripList").replaceChildren(...trips.map((t, i) => {
+    const li = document.createElement("li");
+    const main = document.createElement("div");
+    main.className = "tl-main";
+    const head = document.createElement("strong");
+    const title = document.createElement("span");
+    title.textContent = t.name || "Trip";
+    title.style.color = "var(--ink)";
+    title.style.fontSize = "inherit";
+    const km = document.createElement("span");
+    km.textContent = t.end == null ? "chalu hai" : fmt(t.end - t.start) + " km";
+    km.style.color = "var(--accent)";
+    km.style.fontSize = "inherit";
+    head.append(title, km);
+    const sub = document.createElement("span");
+    const dates = t.endAt && day(t.endAt) !== day(t.startAt) ? `${day(t.startAt)} → ${day(t.endAt)}` : day(t.startAt);
+    sub.textContent = `${t.start} → ${t.end ?? "?"} km · ${dates}`;
+    main.append(head, sub);
+    const del = document.createElement("button");
+    del.className = "plain tl-del";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "Trip hatao");
+    del.onclick = () => {
+      if (confirm("Ye trip hata dein?")) save({ ...data, trips: data.trips.filter((_, j) => j !== i) });
+    };
+    li.append(main, del);
+    return li;
+  }).reverse());
+}
+
+function render() {
+  renderTrips();
+  const v = data.vehicle;
+  $("vName").textContent = v.name || "Meri Gaadi";
+  document.title = v.name || "Meri Gaadi";
+  $("vInfo").textContent = [v.cc && v.cc + " cc", v.year, v.plate].filter(Boolean).join(", ");
+
+  const m = mileages(data.entries).at(-1);
+  $("lastKmpl").textContent = m ? m.kmpl.toFixed(1) : "--";
+  let note = "km/l (last mileage)";
+  if (m && !m.exact) note = "km/l (andaza, pehli baar)";
+  if (m && v.reserve) note += `. Reserve me lagbhag ${Math.round(m.kmpl * v.reserve)} km`;
+  $("lastNote").textContent = note;
+
+  $("history").replaceChildren(...data.entries.slice(-4).reverse().map(e => {
+    const li = document.createElement("li");
+    const date = new Date(e.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    const fuel = e.rs ? `, ₹${e.rs} (${e.litres.toFixed(2)} L)` : "";
+    li.textContent = `${date}: ${e.type === "fill" ? "Petrol" : "Reserve"} ${e.odo} km par${fuel}`;
+    return li;
+  }));
+  $("undo").hidden = !data.entries.length;
+}
+
+const fields = { name: "sName", cc: "sCc", year: "sYear", plate: "sPlate", tank: "sTank", reserve: "sReserve", city: "sCity", state: "sState" };
+const numeric = ["cc", "year", "tank", "reserve"];
+
+$("openSettings").onclick = () => {
+  if (!loaded) return;
+  for (const [k, id] of Object.entries(fields)) $(id).value = data.vehicle[k] ?? "";
+  $("settings").showModal();
+};
+$("closeSettings").onclick = () => $("settings").close();
+$("logout").onclick = () => {
+  if (testMode) { testMode = false; showUser(null); }
+  else signOut(auth);
+};
+
+$("settingsForm").onsubmit = e => {
+  e.preventDefault();
+  const vehicle = {};
+  for (const [k, id] of Object.entries(fields)) {
+    const val = $(id).value.trim();
+    vehicle[k] = numeric.includes(k) ? Number(val) || "" : val;
+  }
+  if (vehicle.tank && vehicle.reserve >= vehicle.tank) return alert("Reserve, tank se kam hona chahiye.");
+  const key = vehicle.city + "|" + vehicle.state;
+  save({ ...data, vehicle });
+  if (key !== priceCity) { priceCity = key; loadPrice(); }
+  $("settings").close();
+};
+</script>
+</body>
+</html>
